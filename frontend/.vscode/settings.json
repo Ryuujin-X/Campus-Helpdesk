@@ -1,0 +1,11 @@
+{
+    "liveServer.settings.root": "/frontend",
+    "liveServer.settings.wait": 2000,
+    "liveServer.settings.ignoreFiles": [
+        "**/.vscode/**",
+        "**/backend/**",
+        "**/storage/**",
+        "**/*.php",
+        "**/*.log"
+    ]
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="Dashboard Pelapor — buat dan pantau tiket kerusakan fasilitas kampus.">
+    <title>Dashboard Pelapor · Campus Helpdesk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <script>
+        (function () {
+            try {
+                var theme = window.localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+                document.documentElement.style.colorScheme = theme;
+            } catch (error) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 antialiased dark:bg-black dark:text-slate-100">
+    <canvas id="gradient" class="fixed inset-0 w-full h-full -z-10 pointer-events-none hidden dark:block"></canvas>
+
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/80 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-none">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <a href="pelapor.html" class="flex items-center gap-3">
+                <span class="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-cyan-500 via-violet-500 to-fuchsia-500 text-sm font-black text-white shadow-[0_0_22px_-6px_rgba(168,85,247,0.9)] ring-1 ring-white/20">
+                    <img src="./assets/logo.png" alt="Foto profil Campus Helpdesk" class="w-full h-full object-cover"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="hidden absolute inset-0 items-center justify-center bg-gradient-to-br from-cyan-500 via-violet-500 to-fuchsia-500">CH</span>
+                </span>
+                <span>
+                    <span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">SIAGA</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">Dashboard Pelapor</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button type="button" data-theme-toggle
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-cyan-500/50 hover:bg-cyan-50 hover:text-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:shadow-none dark:hover:border-cyan-400/40 dark:hover:bg-cyan-500/10 dark:hover:text-cyan-200 sm:px-3">
+                    <span data-theme-icon="light" class="hidden">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+                        </svg>
+                    </span>
+                    <span data-theme-icon="dark" class="hidden">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
+                        </svg>
+                    </span>
+                    <span data-theme-label class="hidden sm:inline">Terang</span>
+                </button>
+                <div class="hidden items-center gap-3 sm:flex">
+                    <span id="user-avatar" class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-cyan-500/25 to-fuchsia-500/25 text-xs font-bold text-cyan-700 ring-1 ring-cyan-500/30 dark:text-cyan-200 dark:ring-cyan-400/30">CH</span>
+                    <span class="leading-tight">
+                        <span id="user-name" class="block text-sm font-semibold text-slate-900 dark:text-slate-100">Memuat…</span>
+                        <span id="user-email" class="block text-xs text-slate-500">—</span>
+                    </span>
+                </div>
+                <button id="logout-button" type="button"
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-rose-400/50 hover:bg-rose-50 hover:text-rose-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:shadow-none dark:hover:border-rose-400/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 0 1 5.25 2h5.5A2.25 2.25 0 0 1 13 4.25v2a.75.75 0 0 1-1.5 0v-2a.75.75 0 0 0-.75-.75h-5.5a.75.75 0 0 0-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 0 0 .75-.75v-2a.75.75 0 0 1 1.5 0v2A2.25 2.25 0 0 1 10.75 18h-5.5A2.25 2.25 0 0 1 3 15.75V4.25Z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M19 10a.75.75 0 0 0-.75-.75H8.704l1.048-.943a.75.75 0 1 0-1.004-1.114l-2.5 2.25a.75.75 0 0 0 0 1.114l2.5 2.25a.75.75 0 1 0 1.004-1.114l-1.048-.943h9.546A.75.75 0 0 0 19 10Z" clip-rule="evenodd"/></svg>
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-600 dark:text-cyan-300">Ruang Pelapor</p>
+                <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                    Halo, <span id="welcome-name" class="bg-gradient-to-r from-cyan-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent dark:from-cyan-300 dark:via-violet-300 dark:to-fuchsia-300">Pelapor</span>
+                </h1>
+                <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">Laporkan kerusakan fasilitas dan pantau progres penanganannya dari satu tempat.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="last-updated" class="hidden text-xs text-slate-500 sm:inline">—</span>
+                <button id="refresh-button" type="button"
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-cyan-500/50 hover:bg-cyan-50 hover:text-cyan-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:shadow-none dark:hover:border-cyan-400/40 dark:hover:bg-cyan-500/10 dark:hover:text-cyan-300">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clip-rule="evenodd"/></svg>
+                    Muat ulang
+                </button>
+            </div>
+        </div>
+
+        <section class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Ringkasan tiket">
+            <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-lg dark:shadow-black/30 sm:p-5">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total tiket</p>
+                <p id="stat-total" class="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">0</p>
+            </div>
+            <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-lg dark:shadow-black/30 sm:p-5">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Open</p>
+                <p id="stat-open" class="mt-2 text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-300">0</p>
+            </div>
+            <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-lg dark:shadow-black/30 sm:p-5">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">In Progress</p>
+                <p id="stat-progress" class="mt-2 text-3xl font-bold tracking-tight text-cyan-600 dark:text-cyan-300">0</p>
+            </div>
+            <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-lg dark:shadow-black/30 sm:p-5">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Resolved</p>
+                <p id="stat-resolved" class="mt-2 text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-300">0</p>
+            </div>
+        </section>
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-[380px_1fr] lg:items-start">
+            <!-- Create ticket -->
+            <section class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-black/65 dark:shadow-lg dark:shadow-black/40 lg:sticky lg:top-24">
+                <div class="border-b border-slate-200 px-6 py-5 dark:border-white/10">
+                    <h2 class="text-base font-semibold text-slate-900 dark:text-white">Buat laporan baru</h2>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">SLA dihitung otomatis dari prioritas yang dipilih.</p>
+                </div>
+
+                <form id="ticket-form" class="space-y-4 px-6 py-5" novalidate>
+                    <div id="ticket-form-error" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-3 text-sm text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-300" role="alert"></div>
+
+                    <div>
+                        <label for="ticket-title" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Judul kerusakan</label>
+                        <input id="ticket-title" name="title" type="text" maxlength="150" required
+                               placeholder="Contoh: AC Ruang 204 tidak dingin"
+                               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-200 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-white dark:shadow-black/40 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/30">
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="ticket-category" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Kategori</label>
+                            <select id="ticket-category" name="category"
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-200 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-white dark:shadow-black/40 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/30">
+                                <option value="Gedung">Gedung</option>
+                                <option value="IT">IT</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ticket-priority" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Prioritas</label>
+                            <select id="ticket-priority" name="priority"
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-200 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-white dark:shadow-black/40 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/30">
+                                <option value="Low">Low — 24 jam</option>
+                                <option value="Medium" selected>Medium — 12 jam</option>
+                                <option value="High">High — 4 jam</option>
+                                <option value="Critical">Critical — 2 jam</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ticket-location" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Lokasi spesifik</label>
+                        <input id="ticket-location" name="location" type="text" maxlength="150" required
+                               placeholder="Gedung A - Lantai 3, Ruang 302"
+                               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-200 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-white dark:shadow-black/40 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/30">
+                    </div>
+
+                    <div>
+                        <div class="mb-1.5 flex items-center justify-between">
+                            <label for="ticket-description" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Deskripsi kerusakan</label>
+                            <span class="text-[11px] text-slate-500">maks. 5000 karakter</span>
+                        </div>
+                        <textarea id="ticket-description" name="description" rows="4" maxlength="5000" required
+                                  placeholder="Jelaskan kronologi dan kondisi kerusakan secara detail…"
+                                  class="w-full resize-y rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-6 text-slate-900 shadow-sm shadow-slate-200 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-white dark:shadow-black/40 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/30"></textarea>
+                    </div>
+
+                    <button id="ticket-submit" type="submit"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/50 transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-70">
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                        Kirim laporan
+                    </button>
+                </form>
+            </section>
+
+            <!-- Ticket list -->
+            <section aria-labelledby="ticket-list-heading">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 id="ticket-list-heading" class="text-base font-semibold text-slate-900 dark:text-white">Tiket saya</h2>
+                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">Hanya laporan yang Anda buat yang ditampilkan di sini.</p>
+                    </div>
+                    <span id="ticket-count" class="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">0 tiket</span>
+                </div>
+
+                <div id="ticket-list" class="mt-4 space-y-4"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Audit trail dialog -->
+    <dialog id="audit-dialog" class="m-auto w-[min(46rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm dark:border-white/10 dark:bg-black/65 dark:text-slate-100 dark:shadow-fuchsia-500/10">
+        <div class="flex max-h-[85vh] flex-col">
+            <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-white/10">
+                <div class="min-w-0">
+                    <p id="audit-code" class="font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-300">TKT-—</p>
+                    <h2 id="audit-title" class="mt-1 text-lg font-semibold leading-6 text-slate-900 dark:text-white">Detail tiket</h2>
+                    <div id="audit-badges" class="mt-2 flex flex-wrap items-center gap-2"></div>
+                </div>
+                <button type="button" data-dialog-close
+                        class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white" aria-label="Tutup dialog">
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>
+                </button>
+            </header>
+
+            <div class="overflow-y-auto px-6 py-5">
+                <div id="audit-loading" class="hidden rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+                    Memuat detail dan riwayat audit…
+                </div>
+
+                <dl id="audit-summary" class="grid gap-3 sm:grid-cols-2"></dl>
+
+                <div class="mt-7">
+                    <h3 class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Audit Trail</h3>
+                    <div id="audit-timeline"></div>
+                </div>
+            </div>
+
+            <footer class="flex justify-end border-t border-slate-200 px-6 py-4 dark:border-white/10">
+                <button type="button" data-dialog-close
+                        class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">
+                    Tutup
+                </button>
+            </footer>
+        </div>
+    </dialog>
+
+    <script>
+        // bfcache safety: a dashboard restored from cache must never keep its
+        // logout button disabled. The actual logout flow lives in js/auth.js.
+        window.addEventListener('pageshow', function () {
+            var button = document.getElementById('logout-button');
+
+            if (button) {
+                button.disabled = false;
+            }
+        });
+    </script>
+    <script type="module" src="./js/theme.js"></script>
+    <script type="module" src="./js/pelapor.js"></script>
+    <script type="module" src="./js/gradient-bg.js"></script>
+</body>
+</html>
